@@ -416,10 +416,10 @@ model::Result Gemma4Model::plan(const model::LoadRequest& req, core::LoadPlan& r
         vision_room = region > lent ? region - lent : 0;
         vis_.set_lender({[this](uint64_t bytes, std::string& e) { return lend_room(bytes, e); }, [this] { refill(); }});
         basalt::log::info("basalt gemma4", "image encoder: %.2f GiB staged in page-locked RAM (its kernels' %.0f MiB inside the "
-                          "card's spare), a request's pictures take %.2f GiB of the card while they are read, lent by the prompt "
+                          "card's spare, max_cells=%d), a request's pictures take %.2f GiB of the card while they are read, lent by the prompt "
                           "path's buffers (%.2f GiB)",
                           (double) vis_.weights_bytes() / (double) kGiB, (double) vision_modules / (double) kMiB,
-                          (double) region / (double) kGiB, (double) lent / (double) kGiB);
+                          g.image_cells, (double) region / (double) kGiB, (double) lent / (double) kGiB);
     }
 
     // the context: what the weights leave, less the card's spare

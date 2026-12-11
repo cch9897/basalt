@@ -1,6 +1,7 @@
 // src/models/gemma4/pack.cpp - reads the Gemma 4 pack's meta section.
 #include "models/gemma4/pack.hpp"
 
+#include <cstdlib>
 #include <sstream>
 
 namespace basalt::models::gemma4 {
@@ -110,6 +111,13 @@ bool open_pack(const std::string& path, Pack& p, std::string& err) {
     if (const Json* hf = meta.get("hf_config"); hf && hf->get("vision_config")) {
         const Json* n = hf->get("vision_config")->get("default_output_length");
         g.image_cells = n && n->is_number() ? (int) n->num() : 0;
+        if (g.image_cells > 0) {
+            g.image_cells = 1120;
+            if (const char* env = std::getenv("BASALT_GEMMA4_IMAGE_CELLS"); env && *env) {
+                const int v = std::atoi(env);
+                if (v >= 1 && v <= 2048) g.image_cells = v;
+            }
+        }
     }
     for (const auto& [name, t] : tj->members) {
         TensorRef r;
